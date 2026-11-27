@@ -108,6 +108,7 @@ export const AddProductForm = () => {
     "L",
     "XL",
     "XXL",
+    "35",
     "36",
     "37",
     "38",

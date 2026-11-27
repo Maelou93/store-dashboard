@@ -98,6 +98,7 @@ export const EditProductForm = ({ product }: { product: TypeProduct }) => {
     "L",
     "XL",
     "XXL",
+    "35",
     "36",
     "37",
     "38",
