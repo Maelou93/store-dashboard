@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { createSlug } from "@/lib/utils";
 import { NextRequest, NextResponse } from "next/server";
@@ -9,9 +10,17 @@ const collectionSchema = z.object({
   }),
   description: z.string().optional(),
   image: z.string().optional(),
+  // "categorie", "mise_en_avant" ou null (autre)
+  type: z.enum(["categorie", "mise_en_avant"]).nullable().optional(),
+  // Famille de la catégorie (ex. Robes → Vêtements)
+  parentId: z.string().nullable().optional(),
 });
 
 export async function POST(req: NextRequest) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
 
@@ -40,6 +49,8 @@ export async function POST(req: NextRequest) {
         nom: validatedData.nom,
         slug: slug,
         description: validatedData.description,
+        type: validatedData.type ?? null,
+        parentId: validatedData.type === "categorie" ? validatedData.parentId || null : null,
       },
     });
 

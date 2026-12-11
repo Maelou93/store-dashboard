@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -20,6 +21,10 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { key, value, type, section, description } = body;

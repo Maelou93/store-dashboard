@@ -19,6 +19,7 @@ export function NavMain({
     title: string;
     url: string;
     icon?: Icon;
+    hideOnMobile?: boolean;
   }[];
 }) {
   const { isMobile, setOpenMobile } = useSidebar();
@@ -52,16 +53,24 @@ export function NavMain({
           </SidebarMenuItem>
         </SidebarMenu> */}
         <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title} className="text-md">
-              <SidebarMenuButton asChild tooltip={item.title} className="md:h-9 h-12 md:text-sm text-base">
-                <Link href={item.url} onClick={handleClick}>
-                  {item.icon && <item.icon className="md:h-4 md:w-4 h-5 w-5" />}
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {items
+            .filter((item) => !(isMobile && item.hideOnMobile))
+            .map((item) => (
+              <SidebarMenuItem key={item.title} className="text-md">
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.title}
+                  className="md:h-9 h-12 md:text-sm text-base"
+                >
+                  <Link href={item.url} onClick={handleClick}>
+                    {item.icon && (
+                      <item.icon className="md:h-4 md:w-4 h-5 w-5" />
+                    )}
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

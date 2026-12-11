@@ -50,14 +50,15 @@ export function OrdersDashboard({ initialOrders }: OrdersDashboardProps) {
       <OrdersStats orders={orders} />
 
       {/* Table des commandes */}
-      <Card>
-        <CardHeader>
+      {/* Sur mobile, pas de cadre autour de la liste : les commandes sont déjà des cartes. */}
+      <Card data-flat className="max-md:gap-0 max-md:border-0 max-md:bg-transparent max-md:py-0 max-md:shadow-none">
+        <CardHeader className="max-md:hidden">
           <CardTitle>Liste des commandes</CardTitle>
           <CardDescription>
             Gérez toutes les commandes de votre boutique
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="max-md:px-0">
           <OrdersTable
             orders={orders}
             onStatusUpdate={handleStatusUpdate}

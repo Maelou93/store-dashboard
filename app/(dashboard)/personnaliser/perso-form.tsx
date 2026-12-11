@@ -1,13 +1,21 @@
 "use client";
 
+import { SettingsSection } from "@/components/mobile/settings-section";
+import {
+  IconBulb,
+  IconLayoutGrid,
+  IconPhoto,
+  IconRosetteDiscount,
+  IconSpeakerphone,
+  IconVideo,
+} from "@tabler/icons-react";
+
 import UploadSiteImageDeferred from "@/components/dashboard/upload-site-image-deferred";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import {
   Form,
@@ -744,7 +752,7 @@ export default function PersoForm() {
   if (isLoading) {
     return (
       <>
-        <SiteHeader title="Personnaliser la page d'accueil" />
+        <SiteHeader title="Personnaliser" />
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -779,20 +787,13 @@ export default function PersoForm() {
 
   return (
     <>
-      <SiteHeader title="Personnaliser la page d'accueil" />
+      <SiteHeader title="Personnaliser" />
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="flex flex-col gap-6 py-4 md:gap-8 md:py-6">
-            <div className="px-4 lg:px-6 space-y-10">
+            <div className="px-4 lg:px-6 space-y-10 max-md:space-y-2">
               {/* Section Header message */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Section Header</CardTitle>
-                  <CardDescription>
-                    Messages d&#39;annonce qui défilent en haut de la page
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
+              <SettingsSection title="Bandeau d'annonce" icon={IconSpeakerphone} description={<>Messages d&#39;annonce qui défilent en haut de la page</>}>
                   <Form {...headerForm}>
                     <form
                       onSubmit={headerForm.handleSubmit(saveHeaderSection)}
@@ -849,18 +850,9 @@ export default function PersoForm() {
                       </Button>
                     </form>
                   </Form>
-                </CardContent>
-              </Card>
+              </SettingsSection>
               {/* Section Hero */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Section Hero</CardTitle>
-                  <CardDescription>
-                    Image principale, titre principal, sous-titre et texte du
-                    bouton de la page d&#39;accueil
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
+              <SettingsSection title="Bannière principale" icon={IconPhoto} description={<>Image principale, titre principal, sous-titre et texte du bouton de la page d&#39;accueil</>}>
                   <Form {...heroForm}>
                     <form
                       onSubmit={heroForm.handleSubmit(saveHeroSection)}
@@ -956,18 +948,10 @@ export default function PersoForm() {
                       </Button>
                     </form>
                   </Form>
-                </CardContent>
-              </Card>
+              </SettingsSection>
 
               {/* Section Catégories */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Section Catégories</CardTitle>
-                  <CardDescription>
-                    4 catégories avec image, nom et lien
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
+              <SettingsSection title="Catégories" icon={IconLayoutGrid} description={<>4 catégories avec image, nom et lien</>}>
                   <Form {...categoriesForm}>
                     <form
                       onSubmit={categoriesForm.handleSubmit(saveCategoriesSection)}
@@ -1044,18 +1028,10 @@ export default function PersoForm() {
                       </Button>
                     </form>
                   </Form>
-                </CardContent>
-              </Card>
+              </SettingsSection>
 
               {/* Section Vidéo */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Section Video</CardTitle>
-                  <CardDescription>
-                    Configuration de la section vidéo promotionnelle
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
+              <SettingsSection title="Vidéo" icon={IconVideo} description={<>Configuration de la section vidéo promotionnelle</>}>
                   <Form {...promoForm}>
                     <form
                       onSubmit={promoForm.handleSubmit(savePromoSection)}
@@ -1111,19 +1087,10 @@ export default function PersoForm() {
                       </Button>
                     </form>
                   </Form>
-                </CardContent>
-              </Card>
+              </SettingsSection>
 
               {/* Section Configuration des Réductions */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Section Réductions</CardTitle>
-                  <CardDescription>
-                    Configuration de l&#39;affichage des réductions avec timer
-                    dans la section promo
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
+              <SettingsSection title="Réductions" icon={IconRosetteDiscount} description={<>Configuration de l&#39;affichage des réductions avec timer dans la section promo</>}>
                   <Form {...discountConfigForm}>
                     <form
                       onSubmit={discountConfigForm.handleSubmit(
@@ -1447,15 +1414,10 @@ export default function PersoForm() {
                       </Button>
                     </form>
                   </Form>
-                </CardContent>
-              </Card>
+              </SettingsSection>
 
               {/* Conseils */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>💡 Conseils d&#39;utilisation</CardTitle>
-                </CardHeader>
-                <CardContent>
+              <SettingsSection title="Conseils d'utilisation" icon={IconBulb}>
                   <ul className="text-sm text-gray-600 space-y-2">
                     <li>
                       • <strong>Images :</strong> Sélectionnez une image à
@@ -1486,8 +1448,7 @@ export default function PersoForm() {
                       automatique des images
                     </li>
                   </ul>
-                </CardContent>
-              </Card>
+              </SettingsSection>
             </div>
           </div>
         </div>

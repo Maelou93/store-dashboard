@@ -50,7 +50,9 @@ export default function SignIn() {
       },
       {
         onSuccess: () => {
-          router.push("/commandes");
+          // Retour à la page demandée (ex. /connexion?next=/stock pour l'app Stock)
+          const next = new URLSearchParams(window.location.search).get("next");
+          router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/commandes");
           router.refresh();
         },
         onError: (error) => {

@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { isValidOrderStatus } from "@/lib/order-utils";
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { NextRequest, NextResponse } from "next/server";
@@ -6,6 +7,10 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { status } = await request.json();
     const { id } = await params;

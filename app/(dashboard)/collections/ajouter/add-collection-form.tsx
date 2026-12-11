@@ -1,4 +1,5 @@
 "use client";
+import { CollectionTypeFields, type CollectionKind } from "@/components/dashboard/collection-type-fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -12,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
@@ -27,6 +28,13 @@ const collectionSchema = z.object({
 export const AddCollectionForm = () => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  // Type et famille pré-remplis quand on vient de « + Ajouter dans Vêtements » (?type=…&parent=…).
+  const searchParams = useSearchParams();
+  const [kind, setKind] = useState<{ kind: CollectionKind; parentId: string | null }>(() => {
+    const type = searchParams.get("type");
+    const k: CollectionKind = type === "mise_en_avant" || type === "autre" ? type : "categorie";
+    return { kind: k, parentId: k === "categorie" ? searchParams.get("parent") : null };
+  });
 
   const form = useForm({
     resolver: zodResolver(collectionSchema),
@@ -42,6 +50,8 @@ export const AddCollectionForm = () => {
     try {
       const collectionData = {
         ...values,
+        type: kind.kind === "autre" ? null : kind.kind,
+        parentId: kind.kind === "categorie" ? kind.parentId : null,
       };
 
       const response = await fetch("/api/collections", {
@@ -104,6 +114,12 @@ export const AddCollectionForm = () => {
                     <FormMessage />
                   </FormItem>
                 )}
+              />
+              {/* Type de collection et famille */}
+              <CollectionTypeFields
+                kind={kind.kind}
+                parentId={kind.parentId}
+                onChange={setKind}
               />
             </div>
             <Button

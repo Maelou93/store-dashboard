@@ -124,3 +124,17 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Dashboard sur mobile : mêmes cadres que l'app /stock (blancs, sans bordure, ombre légère, coins arrondis). */
+@media (max-width: 767px) {
+  .mobile-stock-look [data-slot="card"]:not([data-flat]),
+  .in-sheet [data-slot="card"]:not([data-flat]) {
+    background-color: #fff;
+    border-color: transparent;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+}
+
+/* Variante « in-sheet: » : styles appliqués seulement quand le contenu est affiché dans un bottom sheet (RouteSheet). */
+@custom-variant in-sheet (:where(.in-sheet) &);

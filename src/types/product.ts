@@ -3,6 +3,10 @@ export type Collection = {
   nom: string;
   description: string | null;
   slug: string;
+  /** "categorie", "mise_en_avant" ou vide (autre). */
+  type?: string | null;
+  /** Famille de la catégorie (ex. Robes → Vêtements). */
+  parentId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -36,6 +40,8 @@ export type TypeProduct = {
   prix: number;
   prixReduit: number | null;
   images: string[];
+  /** Photo de réception : dashboard uniquement, jamais affichée sur le site. */
+  imageReference?: string | null;
   quantity: number | null;
   actif: boolean;
   createdAt: Date;

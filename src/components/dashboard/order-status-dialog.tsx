@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { STATUS_CONFIG, STATUS_ORDER } from "@/lib/order-utils";
+import { STATUS_CONFIG, statusDescription, statusLabel, statusOptionsFor } from "@/lib/order-utils";
 import { OrderStatus } from "@/types/order";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -21,6 +21,8 @@ interface OrderStatusDialogProps {
   onClose: () => void;
   orderId: string;
   currentStatus: OrderStatus;
+  /** Mode de vente : détermine les statuts proposés (colis, livraison, vente sur place). */
+  deliveryMethod?: string | null;
   orderNumber: string;
   onStatusUpdate?: (orderId: string, newStatus: OrderStatus) => void;
 }
@@ -30,6 +32,7 @@ export function OrderStatusDialog({
   onClose,
   orderId,
   currentStatus,
+  deliveryMethod,
   orderNumber,
   onStatusUpdate,
 }: OrderStatusDialogProps) {
@@ -116,7 +119,7 @@ export function OrderStatusDialog({
             value={selectedStatus}
             onValueChange={(value) => setSelectedStatus(value as OrderStatus)}
           >
-            {STATUS_ORDER.map((status) => {
+            {statusOptionsFor(deliveryMethod, currentStatus).map((status) => {
               const config = STATUS_CONFIG[status];
               const Icon = config.icon;
               return (
@@ -132,10 +135,10 @@ export function OrderStatusDialog({
                         htmlFor={status}
                         className="text-sm font-medium cursor-pointer"
                       >
-                        {config.label}
+                        {statusLabel(status, deliveryMethod)}
                       </Label>
                       <p className="text-xs text-gray-500 mt-1">
-                        {config.description}
+                        {statusDescription(status, deliveryMethod)}
                       </p>
                     </div>
                   </div>

@@ -200,6 +200,8 @@ exports.Prisma.CollectionScalarFieldEnum = {
   nom: 'nom',
   description: 'description',
   slug: 'slug',
+  type: 'type',
+  parentId: 'parentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -212,6 +214,7 @@ exports.Prisma.ProductScalarFieldEnum = {
   prix: 'prix',
   prixReduit: 'prixReduit',
   images: 'images',
+  imageReference: 'imageReference',
   quantity: 'quantity',
   actif: 'actif',
   createdAt: 'createdAt',

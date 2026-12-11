@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -32,6 +33,10 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ key: string }> }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { key } = await params;
     const body = await request.json();
@@ -61,6 +66,10 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ key: string }> }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { key } = await params;
     

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  IconBuildingWarehouse,
   IconCamera,
   IconFileAi,
   IconFileDescription,
@@ -26,6 +27,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useSession } from "@/lib/auth-client";
+import Link from "next/link";
 import { LogOutAction } from "@app/(admin)/logout.action";
 import { NavMain } from "@app/(dashboard)/nav-main";
 import { NavUser } from "@app/(dashboard)/nav-user";
@@ -41,12 +43,23 @@ const data = {
     {
       title: "Commandes",
       url: "/commandes",
+      // Déjà dans la barre du bas sur mobile.
+      hideOnMobile: true,
       icon: IconShoppingCart,
     },
     {
       title: "Produits",
       url: "/produits",
+      // Déjà dans la barre du bas sur mobile.
+      hideOnMobile: true,
       icon: IconPackage,
+    },
+    {
+      title: "Stock",
+      url: "/stock",
+      // Déjà dans la barre du bas sur mobile.
+      hideOnMobile: true,
+      icon: IconBuildingWarehouse,
     },
     {
       title: "Collection",
@@ -56,6 +69,8 @@ const data = {
     {
       title: "Réductions",
       url: "/reductions",
+      // Déjà dans la barre du bas sur mobile.
+      hideOnMobile: true,
       icon: IconRosetteDiscount,
     },
   ],
@@ -145,10 +160,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <a href="#">
+              <Link href="/commandes">
                 <IconInnerShadowTop className="!size-5" />
                 <span className="text-base font-semibold">ELITE CORNER</span>
-              </a>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

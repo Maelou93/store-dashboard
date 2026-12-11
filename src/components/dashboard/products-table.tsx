@@ -47,7 +47,11 @@ import {
   IconSearch,
   IconTrash,
   IconX,
+  IconCheck,
+  IconChevronDown,
 } from "@tabler/icons-react";
+import { groupCollections } from "@/components/dashboard/collections-picker";
+import { AppSheet } from "@/components/mobile/app-sheet";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -62,20 +66,34 @@ export function ProductsTable({ data }: ProductsTableProps) {
     new Set()
   );
   const [searchTerm, setSearchTerm] = React.useState("");
-  const [selectedCollection, setSelectedCollection] =
-    React.useState<string>("");
-  const [currentPage, setCurrentPage] = React.useState(0);
-  const pageSize = 10;
+  // Collections choisies dans le filtre (bottom sheet), affichées en puces supprimables.
+  const [selectedCollections, setSelectedCollections] = React.useState<string[]>([]);
+  const [collectionSheetOpen, setCollectionSheetOpen] = React.useState(false);
+  // Défilement infini : on affiche PAGE_SIZE produits de plus à chaque fois qu'on arrive en bas.
+  const PAGE_SIZE = 20;
+  const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
+  const loadMoreRef = React.useRef<HTMLDivElement>(null);
 
   // Extraire toutes les collections uniques
-  const allCollections = React.useMemo(() => {
-    const collectionsSet = new Set<string>();
-    data.forEach((product) => {
-      product.collections.forEach((pc) => {
-        collectionsSet.add(pc.collection.nom);
-      });
-    });
-    return Array.from(collectionsSet).sort();
+  // Collections utilisées par les produits, rangées par type pour le filtre
+  // (catégories avec leurs sous-catégories, mises en avant, autres).
+  const collectionGroups = React.useMemo(() => {
+    const byId = new Map<string, TypeProduct["collections"][number]["collection"]>();
+    data.forEach((product) =>
+      product.collections.forEach((pc) => byId.set(pc.collection.id, pc.collection))
+    );
+    const { families, highlights, others } = groupCollections([...byId.values()]);
+    return [
+      { label: "Genre", items: others.map((c) => ({ nom: c.nom, sub: false })) },
+      {
+        label: "Catégories",
+        items: families.flatMap((f) => [
+          { nom: f.family.nom, sub: false },
+          ...f.children.map((c) => ({ nom: c.nom, sub: true })),
+        ]),
+      },
+      { label: "Mises en avant", items: highlights.map((c) => ({ nom: c.nom, sub: false })) },
+    ].filter((g) => g.items.length > 0);
   }, [data]);
 
   // États pour les dialogues
@@ -111,25 +129,43 @@ export function ProductsTable({ data }: ProductsTableProps) {
       );
     }
 
-    // Filtre par collection
-    if (selectedCollection) {
-      filtered = filtered.filter((product) =>
-        product.collections.some(
-          (pc) => pc.collection.nom === selectedCollection
-        )
-      );
+    // Filtre par collections : il faut une collection choisie dans CHAQUE groupe utilisé
+    // (ex. Femmes + Robes = robes pour femmes ; Robes + Jupes = robes ou jupes).
+    if (selectedCollections.length > 0) {
+      const groups = collectionGroups
+        .map((g) => g.items.map((c) => c.nom).filter((n) => selectedCollections.includes(n)))
+        .filter((names) => names.length > 0);
+      filtered = filtered.filter((product) => {
+        const names = new Set(product.collections.map((pc) => pc.collection.nom));
+        return groups.every((group) => group.some((n) => names.has(n)));
+      });
     }
 
     return filtered;
-  }, [products, searchTerm, selectedCollection]);
+  }, [products, searchTerm, selectedCollections, collectionGroups]);
 
   // Pagination
-  const paginatedProducts = React.useMemo(() => {
-    const start = currentPage * pageSize;
-    return filteredProducts.slice(start, start + pageSize);
-  }, [filteredProducts, currentPage]);
+  const paginatedProducts = React.useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  );
+  const hasMore = visibleCount < filteredProducts.length;
 
-  const totalPages = Math.ceil(filteredProducts.length / pageSize);
+  // Charge la suite quand le repère en bas de liste devient visible.
+  React.useEffect(() => {
+    const el = loadMoreRef.current;
+    if (!el || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleCount((n) => n + PAGE_SIZE);
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, paginatedProducts.length]);
 
   // Hooks
   const { setProduct } = useProductDashboardStore();
@@ -152,32 +188,23 @@ export function ProductsTable({ data }: ProductsTableProps) {
   const handleSearchChange = React.useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setSearchTerm(e.target.value);
-      setCurrentPage(0);
+      setVisibleCount(PAGE_SIZE);
     },
     []
   );
 
-  const handleCollectionFilterChange = React.useCallback((value: string) => {
-    setSelectedCollection(value === "all" ? "" : value);
-    setCurrentPage(0);
+  const toggleCollectionFilter = React.useCallback((nom: string) => {
+    setSelectedCollections((prev) =>
+      prev.includes(nom) ? prev.filter((n) => n !== nom) : [...prev, nom]
+    );
+    setVisibleCount(PAGE_SIZE);
   }, []);
 
   const clearSearch = React.useCallback(() => {
     setSearchTerm("");
-    setCurrentPage(0);
+    setVisibleCount(PAGE_SIZE);
   }, []);
 
-  const nextPage = React.useCallback(() => {
-    if (currentPage < totalPages - 1) {
-      setCurrentPage((prev) => prev + 1);
-    }
-  }, [currentPage, totalPages]);
-
-  const prevPage = React.useCallback(() => {
-    if (currentPage > 0) {
-      setCurrentPage((prev) => prev - 1);
-    }
-  }, [currentPage]);
 
   // Gestion de la sélection
   const toggleProductSelection = React.useCallback((productId: string) => {
@@ -382,12 +409,12 @@ export function ProductsTable({ data }: ProductsTableProps) {
       <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
         <div className="flex flex-col space-y-3 sm:flex-row sm:flex-1 sm:items-center sm:space-x-2 sm:space-y-0">
           <div className="relative">
-            <IconSearch className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+            <IconSearch className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground max-md:left-3 max-md:top-3.5 max-md:size-5" />
             <Input
               placeholder="Rechercher des produits..."
               value={searchTerm}
               onChange={handleSearchChange}
-              className="pl-8 w-full sm:max-w-sm"
+              className="pl-8 w-full sm:max-w-sm max-md:h-12 max-md:rounded-xl max-md:border-0 max-md:bg-white max-md:pl-9 max-md:text-base max-md:shadow-sm"
             />
             {searchTerm && (
               <Button
@@ -401,28 +428,19 @@ export function ProductsTable({ data }: ProductsTableProps) {
             )}
           </div>
 
-          {/* Filtre par collection */}
-          <div className="flex items-center space-x-2">
-            <Label className="text-sm font-medium hidden sm:block">
-              Collection:
-            </Label>
-            <Select
-              value={selectedCollection || "all"}
-              onValueChange={handleCollectionFilterChange}
-            >
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Toutes les collections" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Toutes les collections</SelectItem>
-                {allCollections.map((collection) => (
-                  <SelectItem key={collection} value={collection}>
-                    {collection}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {/* Filtre par collection : bouton qui ouvre un bottom sheet (fenêtre sur ordinateur) */}
+          <button
+            type="button"
+            onClick={() => setCollectionSheetOpen(true)}
+            className="flex h-9 w-full items-center justify-between gap-2 rounded-md border bg-white px-3 text-left text-sm shadow-xs sm:w-[200px] max-md:h-12 max-md:rounded-xl max-md:border-0 max-md:text-base max-md:shadow-sm"
+          >
+            <span className={selectedCollections.length ? "font-medium" : "text-muted-foreground"}>
+              {selectedCollections.length
+                ? `${selectedCollections.length} collection${selectedCollections.length > 1 ? "s" : ""}`
+                : "Toutes les collections"}
+            </span>
+            <IconChevronDown className="size-4 opacity-50" />
+          </button>
         </div>
 
         {/* Action buttons */}
@@ -462,14 +480,187 @@ export function ProductsTable({ data }: ProductsTableProps) {
         </div>
       </div>
 
-      <div className="text-sm text-muted-foreground">
+      <div className="text-sm text-muted-foreground max-md:hidden">
         {selectedProducts.size} sur {filteredProducts.length} produit(s)
         sélectionné(s)
       </div>
 
-      {/* Table */}
-      <div className="rounded-md border bg-white dark:bg-card shadow-sm">
-        <Table>
+      {/* Collections choisies : une puce par collection, la croix la retire */}
+      {selectedCollections.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {selectedCollections.map((nom) => (
+            <span
+              key={nom}
+              className="flex h-9 items-center gap-1 rounded-full bg-neutral-900 pr-1 pl-3.5 text-sm font-medium text-white"
+            >
+              {nom}
+              <button
+                type="button"
+                onClick={() => toggleCollectionFilter(nom)}
+                aria-label={`Retirer ${nom}`}
+                className="grid size-7 place-items-center rounded-full hover:bg-white/15 active:bg-white/25"
+              >
+                <IconX className="size-4" />
+              </button>
+            </span>
+          ))}
+          {selectedCollections.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCollections([]);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              className="h-9 px-2 text-sm font-medium text-neutral-500 underline underline-offset-2"
+            >
+              Tout effacer
+            </button>
+          )}
+        </div>
+      )}
+
+      <AppSheet
+        open={collectionSheetOpen}
+        onOpenChange={setCollectionSheetOpen}
+        title="Collections"
+        footer={
+          <div className="flex gap-2">
+            {selectedCollections.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCollections([]);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                className="h-12 shrink-0 rounded-xl bg-neutral-100 px-4 font-semibold active:scale-[0.99]"
+              >
+                Effacer
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCollectionSheetOpen(false)}
+              className="h-12 flex-1 rounded-xl bg-neutral-900 font-semibold text-white active:scale-[0.99]"
+            >
+              Voir {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-6">
+          {collectionGroups.map((group) => (
+            <section key={group.label} className="space-y-2">
+              <h4 className="text-sm font-semibold">{group.label}</h4>
+              <div className="flex flex-wrap gap-2">
+                {group.items.map((c) => {
+                  const on = selectedCollections.includes(c.nom);
+                  return (
+                    <button
+                      key={c.nom}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleCollectionFilter(c.nom)}
+                      className={`flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap active:scale-95 ${
+                        on
+                          ? "border-neutral-900 bg-neutral-900 text-white"
+                          : "border-neutral-200 bg-white"
+                      } ${c.sub ? "font-normal" : "font-semibold"}`}
+                    >
+                      {on && <IconCheck className="size-4" />}
+                      {c.nom}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </AppSheet>
+
+      {/* Mobile : liste de cartes, comme dans l'app Stock. Toucher une carte ouvre la fiche en bottom sheet. */}
+      <div className="space-y-2 md:hidden">
+        <p className="text-sm text-neutral-500">
+          {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""}
+        </p>
+        {paginatedProducts.length === 0 && (
+          <p className="py-10 text-center text-neutral-500">
+            {searchTerm || selectedCollections.length > 0
+              ? "Aucun produit ne correspond aux filtres"
+              : "Aucun produit trouvé"}
+          </p>
+        )}
+        {paginatedProducts.map((product) => {
+          const hasReduction =
+            product.prixReduit != null && product.prixReduit > 0;
+          return (
+            <div
+              key={product.id}
+              className="flex items-center gap-1 rounded-2xl bg-white p-2 pr-3 shadow-sm"
+            >
+              {/* Toucher la carte ouvre la fiche (modifier / supprimer) en bottom sheet. */}
+              <button
+                type="button"
+                onClick={() => handleSlug(product)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left active:scale-[0.99]"
+              >
+                {/* Photo du produit ; à défaut, la photo de réception (dashboard uniquement) */}
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
+                  {(product.images?.[0] || product.imageReference) && (
+                    <Image
+                      src={product.images?.[0] || product.imageReference!}
+                      alt={product.nom}
+                      fill
+                      className="object-cover"
+                      sizes="64px"
+                    />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{product.nom}</p>
+                  <p className="truncate text-sm">
+                    {hasReduction ? (
+                      <>
+                        <span className="font-medium text-green-600">
+                          {product.prixReduit!.toFixed(2)} €
+                        </span>{" "}
+                        <span className="text-neutral-400 line-through">
+                          {product.prix.toFixed(2)} €
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-neutral-500">
+                        {product.prix.toFixed(2)} €
+                      </span>
+                    )}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {/* Statut sur le site */}
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                        product.actif
+                          ? "bg-green-100 text-green-700"
+                          : "bg-neutral-100 text-neutral-500"
+                      }`}
+                    >
+                      {product.actif ? "Actif" : "Inactif"}
+                    </span>
+                    {/* Rupture : plus aucune pièce en stock (même règle que l'app Stock) */}
+                    {product.variants.reduce((n, v) => n + (v.quantity ?? 0), 0) <= 0 && (
+                      <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                        Rupture
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Table (ordinateur) */}
+      <div className="rounded-md border bg-white dark:bg-card shadow-sm max-md:border-0 max-md:bg-transparent max-md:shadow-none">
+        <Table className="max-md:hidden">
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">
@@ -499,7 +690,7 @@ export function ProductsTable({ data }: ProductsTableProps) {
                   <div className="flex flex-col items-center gap-2">
                     <span className="text-muted-foreground text-4xl">📦</span>
                     <p className="text-muted-foreground">
-                      {searchTerm || selectedCollection
+                      {searchTerm || selectedCollections.length > 0
                         ? "Aucun produit ne correspond aux filtres"
                         : "Aucun produit trouvé"}
                     </p>
@@ -537,11 +728,10 @@ export function ProductsTable({ data }: ProductsTableProps) {
                     </TableCell>
                     <TableCell>
                       <div className="relative w-12 h-12 rounded-sm overflow-hidden bg-muted">
-                        {product.images &&
-                        product.images.length > 0 &&
-                        product.images[0] ? (
+                        {/* Photo du produit ; à défaut, la photo de réception */}
+                        {product.images?.[0] || product.imageReference ? (
                           <Image
-                            src={product.images[0]}
+                            src={product.images?.[0] || product.imageReference!}
                             alt={product.nom}
                             fill
                             className="object-cover"
@@ -655,32 +845,16 @@ export function ProductsTable({ data }: ProductsTableProps) {
           </TableBody>
         </Table>
 
-        {/* Pagination */}
-        {filteredProducts.length > pageSize && (
-          <div className="flex items-center justify-between px-4 py-3 border-t">
-            <div className="text-sm text-gray-700 dark:text-gray-300">
-              Page {currentPage + 1} sur {totalPages} ({filteredProducts.length}{" "}
-              produit(s))
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={prevPage}
-                disabled={currentPage === 0}
-              >
-                Précédent
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={nextPage}
-                disabled={currentPage >= totalPages - 1}
-              >
-                Suivant
-              </Button>
-            </div>
-          </div>
+        {/* Repère de chargement : la suite s'affiche toute seule en arrivant en bas */}
+        <div ref={loadMoreRef} aria-hidden className="h-px" />
+        {hasMore ? (
+          <p className="py-4 text-center text-sm text-neutral-400">Chargement…</p>
+        ) : (
+          filteredProducts.length > PAGE_SIZE && (
+            <p className="py-4 text-center text-sm text-neutral-400">
+              {filteredProducts.length} produits affichés
+            </p>
+          )
         )}
       </div>
 

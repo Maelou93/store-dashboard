@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { NextRequest, NextResponse } from 'next/server';
 import { nodePrisma as prisma } from '@/lib/prisma/node-client';
 import { isValidOrderStatus } from '@/lib/order-utils';
@@ -47,6 +48,10 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const data = await request.json();
@@ -59,6 +64,7 @@ export async function PATCH(
       customerPostalCode,
       customerCity,
       customerCountry,
+      deliveryMethod,
       status,
       notes,
       subtotalAmount,
@@ -90,8 +96,46 @@ export async function PATCH(
       );
     }
 
+    // Différence de quantités entre les anciens et les nouveaux articles, à reporter sur le stock
+    // (sauf commande annulée : son stock a déjà été rendu). Clé = variante, ou produit sans variante.
+    const stockDelta = new Map<string, { variantId: string | null; productId: string; delta: number }>();
+    if (items && existingOrder.status !== 'CANCELLED') {
+      const add = (productId: string, variantId: string | null | undefined, qty: number) => {
+        const key = variantId ?? `p:${productId}`;
+        const cur = stockDelta.get(key) ?? { variantId: variantId ?? null, productId, delta: 0 };
+        cur.delta += qty;
+        stockDelta.set(key, cur);
+      };
+      existingOrder.items.forEach((it) => add(it.productId, it.variantId, -it.quantite));
+      (items as OrderItemInput[]).forEach((it) => add(it.productId, it.variantId, it.quantite));
+      // Vérifier le stock pour ce qui est ajouté en plus
+      for (const { variantId, productId, delta } of stockDelta.values()) {
+        if (delta <= 0) continue;
+        if (variantId) {
+          const v = await prisma.productVariant.findUnique({ where: { id: variantId } });
+          if (!v || v.quantity < delta) {
+            return NextResponse.json({ error: 'Stock insuffisant pour un des articles ajoutés' }, { status: 400 });
+          }
+        } else {
+          const prod = await prisma.product.findUnique({ where: { id: productId } });
+          if (!prod || (prod.quantity ?? 0) < delta) {
+            return NextResponse.json({ error: 'Stock insuffisant pour un des articles ajoutés' }, { status: 400 });
+          }
+        }
+      }
+    }
+
     // Commencer une transaction pour mettre à jour la commande et ses items
     const updatedOrder = await prisma.$transaction(async (tx) => {
+      // Reporter les changements de quantités sur le stock
+      for (const { variantId, productId, delta } of stockDelta.values()) {
+        if (delta === 0) continue;
+        if (variantId) {
+          await tx.productVariant.update({ where: { id: variantId }, data: { quantity: { decrement: delta } } });
+        } else {
+          await tx.product.update({ where: { id: productId }, data: { quantity: { decrement: delta } } });
+        }
+      }
       // Supprimer les anciens items
       await tx.orderItem.deleteMany({
         where: { orderId: id }
@@ -108,6 +152,8 @@ export async function PATCH(
           customerPostalCode: customerPostalCode || null,
           customerCity: customerCity || null,
           customerCountry: customerCountry || null,
+          // Absent de la requête : on garde le mode actuel.
+          deliveryMethod: deliveryMethod === undefined ? undefined : deliveryMethod || null,
           status: status || existingOrder.status,
           notes: notes || null,
           subtotalAmount: subtotalAmount || existingOrder.subtotalAmount,
@@ -157,6 +203,10 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
 

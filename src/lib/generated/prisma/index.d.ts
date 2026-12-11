@@ -2266,10 +2266,12 @@ export namespace Prisma {
    */
 
   export type CollectionCountOutputType = {
+    children: number
     products: number
   }
 
   export type CollectionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    children?: boolean | CollectionCountOutputTypeCountChildrenArgs
     products?: boolean | CollectionCountOutputTypeCountProductsArgs
   }
 
@@ -2282,6 +2284,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the CollectionCountOutputType
      */
     select?: CollectionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * CollectionCountOutputType without action
+   */
+  export type CollectionCountOutputTypeCountChildrenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CollectionWhereInput
   }
 
   /**
@@ -10142,6 +10151,8 @@ export namespace Prisma {
     nom: string | null
     description: string | null
     slug: string | null
+    type: string | null
+    parentId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10151,6 +10162,8 @@ export namespace Prisma {
     nom: string | null
     description: string | null
     slug: string | null
+    type: string | null
+    parentId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -10160,6 +10173,8 @@ export namespace Prisma {
     nom: number
     description: number
     slug: number
+    type: number
+    parentId: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -10171,6 +10186,8 @@ export namespace Prisma {
     nom?: true
     description?: true
     slug?: true
+    type?: true
+    parentId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10180,6 +10197,8 @@ export namespace Prisma {
     nom?: true
     description?: true
     slug?: true
+    type?: true
+    parentId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -10189,6 +10208,8 @@ export namespace Prisma {
     nom?: true
     description?: true
     slug?: true
+    type?: true
+    parentId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -10271,6 +10292,8 @@ export namespace Prisma {
     nom: string
     description: string | null
     slug: string
+    type: string | null
+    parentId: string | null
     createdAt: Date
     updatedAt: Date
     _count: CollectionCountAggregateOutputType | null
@@ -10297,8 +10320,12 @@ export namespace Prisma {
     nom?: boolean
     description?: boolean
     slug?: boolean
+    type?: boolean
+    parentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    parent?: boolean | Collection$parentArgs<ExtArgs>
+    children?: boolean | Collection$childrenArgs<ExtArgs>
     products?: boolean | Collection$productsArgs<ExtArgs>
     _count?: boolean | CollectionCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["collection"]>
@@ -10308,8 +10335,11 @@ export namespace Prisma {
     nom?: boolean
     description?: boolean
     slug?: boolean
+    type?: boolean
+    parentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    parent?: boolean | Collection$parentArgs<ExtArgs>
   }, ExtArgs["result"]["collection"]>
 
   export type CollectionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -10317,8 +10347,11 @@ export namespace Prisma {
     nom?: boolean
     description?: boolean
     slug?: boolean
+    type?: boolean
+    parentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    parent?: boolean | Collection$parentArgs<ExtArgs>
   }, ExtArgs["result"]["collection"]>
 
   export type CollectionSelectScalar = {
@@ -10326,21 +10359,31 @@ export namespace Prisma {
     nom?: boolean
     description?: boolean
     slug?: boolean
+    type?: boolean
+    parentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CollectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "nom" | "description" | "slug" | "createdAt" | "updatedAt", ExtArgs["result"]["collection"]>
+  export type CollectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "nom" | "description" | "slug" | "type" | "parentId" | "createdAt" | "updatedAt", ExtArgs["result"]["collection"]>
   export type CollectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    parent?: boolean | Collection$parentArgs<ExtArgs>
+    children?: boolean | Collection$childrenArgs<ExtArgs>
     products?: boolean | Collection$productsArgs<ExtArgs>
     _count?: boolean | CollectionCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type CollectionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type CollectionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type CollectionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    parent?: boolean | Collection$parentArgs<ExtArgs>
+  }
+  export type CollectionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    parent?: boolean | Collection$parentArgs<ExtArgs>
+  }
 
   export type $CollectionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Collection"
     objects: {
+      parent: Prisma.$CollectionPayload<ExtArgs> | null
+      children: Prisma.$CollectionPayload<ExtArgs>[]
       products: Prisma.$ProductCollectionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -10348,6 +10391,14 @@ export namespace Prisma {
       nom: string
       description: string | null
       slug: string
+      /**
+       * "categorie" (ce qu'est le produit) ou "mise_en_avant" (Nouveautés, Dernière chance…). Vide = autre (Femmes, Hommes…).
+       */
+      type: string | null
+      /**
+       * Famille de la catégorie (ex. Robes → Vêtements). Vide pour une famille ou une mise en avant.
+       */
+      parentId: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["collection"]>
@@ -10744,6 +10795,8 @@ export namespace Prisma {
    */
   export interface Prisma__CollectionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    parent<T extends Collection$parentArgs<ExtArgs> = {}>(args?: Subset<T, Collection$parentArgs<ExtArgs>>): Prisma__CollectionClient<$Result.GetResult<Prisma.$CollectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    children<T extends Collection$childrenArgs<ExtArgs> = {}>(args?: Subset<T, Collection$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     products<T extends Collection$productsArgs<ExtArgs> = {}>(args?: Subset<T, Collection$productsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductCollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -10778,6 +10831,8 @@ export namespace Prisma {
     readonly nom: FieldRef<"Collection", 'String'>
     readonly description: FieldRef<"Collection", 'String'>
     readonly slug: FieldRef<"Collection", 'String'>
+    readonly type: FieldRef<"Collection", 'String'>
+    readonly parentId: FieldRef<"Collection", 'String'>
     readonly createdAt: FieldRef<"Collection", 'DateTime'>
     readonly updatedAt: FieldRef<"Collection", 'DateTime'>
   }
@@ -11029,6 +11084,10 @@ export namespace Prisma {
      */
     data: CollectionCreateManyInput | CollectionCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CollectionIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -11099,6 +11158,10 @@ export namespace Prisma {
      * Limit how many Collections to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CollectionIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -11165,6 +11228,49 @@ export namespace Prisma {
      * Limit how many Collections to delete.
      */
     limit?: number
+  }
+
+  /**
+   * Collection.parent
+   */
+  export type Collection$parentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Collection
+     */
+    select?: CollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Collection
+     */
+    omit?: CollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CollectionInclude<ExtArgs> | null
+    where?: CollectionWhereInput
+  }
+
+  /**
+   * Collection.children
+   */
+  export type Collection$childrenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Collection
+     */
+    select?: CollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Collection
+     */
+    omit?: CollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CollectionInclude<ExtArgs> | null
+    where?: CollectionWhereInput
+    orderBy?: CollectionOrderByWithRelationInput | CollectionOrderByWithRelationInput[]
+    cursor?: CollectionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CollectionScalarFieldEnum | CollectionScalarFieldEnum[]
   }
 
   /**
@@ -11241,6 +11347,7 @@ export namespace Prisma {
     description: string | null
     prix: number | null
     prixReduit: number | null
+    imageReference: string | null
     quantity: number | null
     actif: boolean | null
     createdAt: Date | null
@@ -11254,6 +11361,7 @@ export namespace Prisma {
     description: string | null
     prix: number | null
     prixReduit: number | null
+    imageReference: string | null
     quantity: number | null
     actif: boolean | null
     createdAt: Date | null
@@ -11268,6 +11376,7 @@ export namespace Prisma {
     prix: number
     prixReduit: number
     images: number
+    imageReference: number
     quantity: number
     actif: number
     createdAt: number
@@ -11295,6 +11404,7 @@ export namespace Prisma {
     description?: true
     prix?: true
     prixReduit?: true
+    imageReference?: true
     quantity?: true
     actif?: true
     createdAt?: true
@@ -11308,6 +11418,7 @@ export namespace Prisma {
     description?: true
     prix?: true
     prixReduit?: true
+    imageReference?: true
     quantity?: true
     actif?: true
     createdAt?: true
@@ -11322,6 +11433,7 @@ export namespace Prisma {
     prix?: true
     prixReduit?: true
     images?: true
+    imageReference?: true
     quantity?: true
     actif?: true
     createdAt?: true
@@ -11423,6 +11535,7 @@ export namespace Prisma {
     prix: number
     prixReduit: number | null
     images: string[]
+    imageReference: string | null
     quantity: number | null
     actif: boolean
     createdAt: Date
@@ -11456,6 +11569,7 @@ export namespace Prisma {
     prix?: boolean
     prixReduit?: boolean
     images?: boolean
+    imageReference?: boolean
     quantity?: boolean
     actif?: boolean
     createdAt?: boolean
@@ -11473,6 +11587,7 @@ export namespace Prisma {
     prix?: boolean
     prixReduit?: boolean
     images?: boolean
+    imageReference?: boolean
     quantity?: boolean
     actif?: boolean
     createdAt?: boolean
@@ -11487,6 +11602,7 @@ export namespace Prisma {
     prix?: boolean
     prixReduit?: boolean
     images?: boolean
+    imageReference?: boolean
     quantity?: boolean
     actif?: boolean
     createdAt?: boolean
@@ -11501,13 +11617,14 @@ export namespace Prisma {
     prix?: boolean
     prixReduit?: boolean
     images?: boolean
+    imageReference?: boolean
     quantity?: boolean
     actif?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "nom" | "slug" | "description" | "prix" | "prixReduit" | "images" | "quantity" | "actif" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "nom" | "slug" | "description" | "prix" | "prixReduit" | "images" | "imageReference" | "quantity" | "actif" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     collections?: boolean | Product$collectionsArgs<ExtArgs>
     variants?: boolean | Product$variantsArgs<ExtArgs>
@@ -11530,6 +11647,10 @@ export namespace Prisma {
       prix: number
       prixReduit: number | null
       images: string[]
+      /**
+       * Photo pour reconnaître le produit à la réception (dashboard uniquement, jamais affichée sur le site)
+       */
+      imageReference: string | null
       quantity: number | null
       actif: boolean
       createdAt: Date
@@ -11966,6 +12087,7 @@ export namespace Prisma {
     readonly prix: FieldRef<"Product", 'Float'>
     readonly prixReduit: FieldRef<"Product", 'Float'>
     readonly images: FieldRef<"Product", 'String[]'>
+    readonly imageReference: FieldRef<"Product", 'String'>
     readonly quantity: FieldRef<"Product", 'Float'>
     readonly actif: FieldRef<"Product", 'Boolean'>
     readonly createdAt: FieldRef<"Product", 'DateTime'>
@@ -19528,6 +19650,8 @@ export namespace Prisma {
     nom: 'nom',
     description: 'description',
     slug: 'slug',
+    type: 'type',
+    parentId: 'parentId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -19543,6 +19667,7 @@ export namespace Prisma {
     prix: 'prix',
     prixReduit: 'prixReduit',
     images: 'images',
+    imageReference: 'imageReference',
     quantity: 'quantity',
     actif: 'actif',
     createdAt: 'createdAt',
@@ -20275,8 +20400,12 @@ export namespace Prisma {
     nom?: StringFilter<"Collection"> | string
     description?: StringNullableFilter<"Collection"> | string | null
     slug?: StringFilter<"Collection"> | string
+    type?: StringNullableFilter<"Collection"> | string | null
+    parentId?: StringNullableFilter<"Collection"> | string | null
     createdAt?: DateTimeFilter<"Collection"> | Date | string
     updatedAt?: DateTimeFilter<"Collection"> | Date | string
+    parent?: XOR<CollectionNullableScalarRelationFilter, CollectionWhereInput> | null
+    children?: CollectionListRelationFilter
     products?: ProductCollectionListRelationFilter
   }
 
@@ -20285,8 +20414,12 @@ export namespace Prisma {
     nom?: SortOrder
     description?: SortOrderInput | SortOrder
     slug?: SortOrder
+    type?: SortOrderInput | SortOrder
+    parentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    parent?: CollectionOrderByWithRelationInput
+    children?: CollectionOrderByRelationAggregateInput
     products?: ProductCollectionOrderByRelationAggregateInput
   }
 
@@ -20298,8 +20431,12 @@ export namespace Prisma {
     NOT?: CollectionWhereInput | CollectionWhereInput[]
     nom?: StringFilter<"Collection"> | string
     description?: StringNullableFilter<"Collection"> | string | null
+    type?: StringNullableFilter<"Collection"> | string | null
+    parentId?: StringNullableFilter<"Collection"> | string | null
     createdAt?: DateTimeFilter<"Collection"> | Date | string
     updatedAt?: DateTimeFilter<"Collection"> | Date | string
+    parent?: XOR<CollectionNullableScalarRelationFilter, CollectionWhereInput> | null
+    children?: CollectionListRelationFilter
     products?: ProductCollectionListRelationFilter
   }, "id" | "slug">
 
@@ -20308,6 +20445,8 @@ export namespace Prisma {
     nom?: SortOrder
     description?: SortOrderInput | SortOrder
     slug?: SortOrder
+    type?: SortOrderInput | SortOrder
+    parentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: CollectionCountOrderByAggregateInput
@@ -20323,6 +20462,8 @@ export namespace Prisma {
     nom?: StringWithAggregatesFilter<"Collection"> | string
     description?: StringNullableWithAggregatesFilter<"Collection"> | string | null
     slug?: StringWithAggregatesFilter<"Collection"> | string
+    type?: StringNullableWithAggregatesFilter<"Collection"> | string | null
+    parentId?: StringNullableWithAggregatesFilter<"Collection"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Collection"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Collection"> | Date | string
   }
@@ -20338,6 +20479,7 @@ export namespace Prisma {
     prix?: FloatFilter<"Product"> | number
     prixReduit?: FloatNullableFilter<"Product"> | number | null
     images?: StringNullableListFilter<"Product">
+    imageReference?: StringNullableFilter<"Product"> | string | null
     quantity?: FloatNullableFilter<"Product"> | number | null
     actif?: BoolFilter<"Product"> | boolean
     createdAt?: DateTimeFilter<"Product"> | Date | string
@@ -20354,6 +20496,7 @@ export namespace Prisma {
     prix?: SortOrder
     prixReduit?: SortOrderInput | SortOrder
     images?: SortOrder
+    imageReference?: SortOrderInput | SortOrder
     quantity?: SortOrderInput | SortOrder
     actif?: SortOrder
     createdAt?: SortOrder
@@ -20373,6 +20516,7 @@ export namespace Prisma {
     prix?: FloatFilter<"Product"> | number
     prixReduit?: FloatNullableFilter<"Product"> | number | null
     images?: StringNullableListFilter<"Product">
+    imageReference?: StringNullableFilter<"Product"> | string | null
     quantity?: FloatNullableFilter<"Product"> | number | null
     actif?: BoolFilter<"Product"> | boolean
     createdAt?: DateTimeFilter<"Product"> | Date | string
@@ -20389,6 +20533,7 @@ export namespace Prisma {
     prix?: SortOrder
     prixReduit?: SortOrderInput | SortOrder
     images?: SortOrder
+    imageReference?: SortOrderInput | SortOrder
     quantity?: SortOrderInput | SortOrder
     actif?: SortOrder
     createdAt?: SortOrder
@@ -20411,6 +20556,7 @@ export namespace Prisma {
     prix?: FloatWithAggregatesFilter<"Product"> | number
     prixReduit?: FloatNullableWithAggregatesFilter<"Product"> | number | null
     images?: StringNullableListFilter<"Product">
+    imageReference?: StringNullableWithAggregatesFilter<"Product"> | string | null
     quantity?: FloatNullableWithAggregatesFilter<"Product"> | number | null
     actif?: BoolWithAggregatesFilter<"Product"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -21481,8 +21627,11 @@ export namespace Prisma {
     nom: string
     description?: string | null
     slug: string
+    type?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    parent?: CollectionCreateNestedOneWithoutChildrenInput
+    children?: CollectionCreateNestedManyWithoutParentInput
     products?: ProductCollectionCreateNestedManyWithoutCollectionInput
   }
 
@@ -21491,8 +21640,11 @@ export namespace Prisma {
     nom: string
     description?: string | null
     slug: string
+    type?: string | null
+    parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    children?: CollectionUncheckedCreateNestedManyWithoutParentInput
     products?: ProductCollectionUncheckedCreateNestedManyWithoutCollectionInput
   }
 
@@ -21501,8 +21653,11 @@ export namespace Prisma {
     nom?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parent?: CollectionUpdateOneWithoutChildrenNestedInput
+    children?: CollectionUpdateManyWithoutParentNestedInput
     products?: ProductCollectionUpdateManyWithoutCollectionNestedInput
   }
 
@@ -21511,8 +21666,11 @@ export namespace Prisma {
     nom?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: CollectionUncheckedUpdateManyWithoutParentNestedInput
     products?: ProductCollectionUncheckedUpdateManyWithoutCollectionNestedInput
   }
 
@@ -21521,6 +21679,8 @@ export namespace Prisma {
     nom: string
     description?: string | null
     slug: string
+    type?: string | null
+    parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -21530,6 +21690,7 @@ export namespace Prisma {
     nom?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -21539,6 +21700,8 @@ export namespace Prisma {
     nom?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -21551,6 +21714,7 @@ export namespace Prisma {
     prix: number
     prixReduit?: number | null
     images?: ProductCreateimagesInput | string[]
+    imageReference?: string | null
     quantity?: number | null
     actif?: boolean
     createdAt?: Date | string
@@ -21567,6 +21731,7 @@ export namespace Prisma {
     prix: number
     prixReduit?: number | null
     images?: ProductCreateimagesInput | string[]
+    imageReference?: string | null
     quantity?: number | null
     actif?: boolean
     createdAt?: Date | string
@@ -21583,6 +21748,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21599,6 +21765,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21615,6 +21782,7 @@ export namespace Prisma {
     prix: number
     prixReduit?: number | null
     images?: ProductCreateimagesInput | string[]
+    imageReference?: string | null
     quantity?: number | null
     actif?: boolean
     createdAt?: Date | string
@@ -21629,6 +21797,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21643,6 +21812,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -22646,10 +22816,25 @@ export namespace Prisma {
     inviterId?: SortOrder
   }
 
+  export type CollectionNullableScalarRelationFilter = {
+    is?: CollectionWhereInput | null
+    isNot?: CollectionWhereInput | null
+  }
+
+  export type CollectionListRelationFilter = {
+    every?: CollectionWhereInput
+    some?: CollectionWhereInput
+    none?: CollectionWhereInput
+  }
+
   export type ProductCollectionListRelationFilter = {
     every?: ProductCollectionWhereInput
     some?: ProductCollectionWhereInput
     none?: ProductCollectionWhereInput
+  }
+
+  export type CollectionOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type ProductCollectionOrderByRelationAggregateInput = {
@@ -22661,6 +22846,8 @@ export namespace Prisma {
     nom?: SortOrder
     description?: SortOrder
     slug?: SortOrder
+    type?: SortOrder
+    parentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -22670,6 +22857,8 @@ export namespace Prisma {
     nom?: SortOrder
     description?: SortOrder
     slug?: SortOrder
+    type?: SortOrder
+    parentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -22679,6 +22868,8 @@ export namespace Prisma {
     nom?: SortOrder
     description?: SortOrder
     slug?: SortOrder
+    type?: SortOrder
+    parentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -22731,6 +22922,7 @@ export namespace Prisma {
     prix?: SortOrder
     prixReduit?: SortOrder
     images?: SortOrder
+    imageReference?: SortOrder
     quantity?: SortOrder
     actif?: SortOrder
     createdAt?: SortOrder
@@ -22750,6 +22942,7 @@ export namespace Prisma {
     description?: SortOrder
     prix?: SortOrder
     prixReduit?: SortOrder
+    imageReference?: SortOrder
     quantity?: SortOrder
     actif?: SortOrder
     createdAt?: SortOrder
@@ -22763,6 +22956,7 @@ export namespace Prisma {
     description?: SortOrder
     prix?: SortOrder
     prixReduit?: SortOrder
+    imageReference?: SortOrder
     quantity?: SortOrder
     actif?: SortOrder
     createdAt?: SortOrder
@@ -23602,6 +23796,19 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutInvitationsInput, UserUpdateWithoutInvitationsInput>, UserUncheckedUpdateWithoutInvitationsInput>
   }
 
+  export type CollectionCreateNestedOneWithoutChildrenInput = {
+    create?: XOR<CollectionCreateWithoutChildrenInput, CollectionUncheckedCreateWithoutChildrenInput>
+    connectOrCreate?: CollectionCreateOrConnectWithoutChildrenInput
+    connect?: CollectionWhereUniqueInput
+  }
+
+  export type CollectionCreateNestedManyWithoutParentInput = {
+    create?: XOR<CollectionCreateWithoutParentInput, CollectionUncheckedCreateWithoutParentInput> | CollectionCreateWithoutParentInput[] | CollectionUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CollectionCreateOrConnectWithoutParentInput | CollectionCreateOrConnectWithoutParentInput[]
+    createMany?: CollectionCreateManyParentInputEnvelope
+    connect?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+  }
+
   export type ProductCollectionCreateNestedManyWithoutCollectionInput = {
     create?: XOR<ProductCollectionCreateWithoutCollectionInput, ProductCollectionUncheckedCreateWithoutCollectionInput> | ProductCollectionCreateWithoutCollectionInput[] | ProductCollectionUncheckedCreateWithoutCollectionInput[]
     connectOrCreate?: ProductCollectionCreateOrConnectWithoutCollectionInput | ProductCollectionCreateOrConnectWithoutCollectionInput[]
@@ -23609,11 +23816,42 @@ export namespace Prisma {
     connect?: ProductCollectionWhereUniqueInput | ProductCollectionWhereUniqueInput[]
   }
 
+  export type CollectionUncheckedCreateNestedManyWithoutParentInput = {
+    create?: XOR<CollectionCreateWithoutParentInput, CollectionUncheckedCreateWithoutParentInput> | CollectionCreateWithoutParentInput[] | CollectionUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CollectionCreateOrConnectWithoutParentInput | CollectionCreateOrConnectWithoutParentInput[]
+    createMany?: CollectionCreateManyParentInputEnvelope
+    connect?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+  }
+
   export type ProductCollectionUncheckedCreateNestedManyWithoutCollectionInput = {
     create?: XOR<ProductCollectionCreateWithoutCollectionInput, ProductCollectionUncheckedCreateWithoutCollectionInput> | ProductCollectionCreateWithoutCollectionInput[] | ProductCollectionUncheckedCreateWithoutCollectionInput[]
     connectOrCreate?: ProductCollectionCreateOrConnectWithoutCollectionInput | ProductCollectionCreateOrConnectWithoutCollectionInput[]
     createMany?: ProductCollectionCreateManyCollectionInputEnvelope
     connect?: ProductCollectionWhereUniqueInput | ProductCollectionWhereUniqueInput[]
+  }
+
+  export type CollectionUpdateOneWithoutChildrenNestedInput = {
+    create?: XOR<CollectionCreateWithoutChildrenInput, CollectionUncheckedCreateWithoutChildrenInput>
+    connectOrCreate?: CollectionCreateOrConnectWithoutChildrenInput
+    upsert?: CollectionUpsertWithoutChildrenInput
+    disconnect?: CollectionWhereInput | boolean
+    delete?: CollectionWhereInput | boolean
+    connect?: CollectionWhereUniqueInput
+    update?: XOR<XOR<CollectionUpdateToOneWithWhereWithoutChildrenInput, CollectionUpdateWithoutChildrenInput>, CollectionUncheckedUpdateWithoutChildrenInput>
+  }
+
+  export type CollectionUpdateManyWithoutParentNestedInput = {
+    create?: XOR<CollectionCreateWithoutParentInput, CollectionUncheckedCreateWithoutParentInput> | CollectionCreateWithoutParentInput[] | CollectionUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CollectionCreateOrConnectWithoutParentInput | CollectionCreateOrConnectWithoutParentInput[]
+    upsert?: CollectionUpsertWithWhereUniqueWithoutParentInput | CollectionUpsertWithWhereUniqueWithoutParentInput[]
+    createMany?: CollectionCreateManyParentInputEnvelope
+    set?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    disconnect?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    delete?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    connect?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    update?: CollectionUpdateWithWhereUniqueWithoutParentInput | CollectionUpdateWithWhereUniqueWithoutParentInput[]
+    updateMany?: CollectionUpdateManyWithWhereWithoutParentInput | CollectionUpdateManyWithWhereWithoutParentInput[]
+    deleteMany?: CollectionScalarWhereInput | CollectionScalarWhereInput[]
   }
 
   export type ProductCollectionUpdateManyWithoutCollectionNestedInput = {
@@ -23628,6 +23866,20 @@ export namespace Prisma {
     update?: ProductCollectionUpdateWithWhereUniqueWithoutCollectionInput | ProductCollectionUpdateWithWhereUniqueWithoutCollectionInput[]
     updateMany?: ProductCollectionUpdateManyWithWhereWithoutCollectionInput | ProductCollectionUpdateManyWithWhereWithoutCollectionInput[]
     deleteMany?: ProductCollectionScalarWhereInput | ProductCollectionScalarWhereInput[]
+  }
+
+  export type CollectionUncheckedUpdateManyWithoutParentNestedInput = {
+    create?: XOR<CollectionCreateWithoutParentInput, CollectionUncheckedCreateWithoutParentInput> | CollectionCreateWithoutParentInput[] | CollectionUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CollectionCreateOrConnectWithoutParentInput | CollectionCreateOrConnectWithoutParentInput[]
+    upsert?: CollectionUpsertWithWhereUniqueWithoutParentInput | CollectionUpsertWithWhereUniqueWithoutParentInput[]
+    createMany?: CollectionCreateManyParentInputEnvelope
+    set?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    disconnect?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    delete?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    connect?: CollectionWhereUniqueInput | CollectionWhereUniqueInput[]
+    update?: CollectionUpdateWithWhereUniqueWithoutParentInput | CollectionUpdateWithWhereUniqueWithoutParentInput[]
+    updateMany?: CollectionUpdateManyWithWhereWithoutParentInput | CollectionUpdateManyWithWhereWithoutParentInput[]
+    deleteMany?: CollectionScalarWhereInput | CollectionScalarWhereInput[]
   }
 
   export type ProductCollectionUncheckedUpdateManyWithoutCollectionNestedInput = {
@@ -24914,6 +25166,69 @@ export namespace Prisma {
     members?: MemberUncheckedUpdateManyWithoutUserNestedInput
   }
 
+  export type CollectionCreateWithoutChildrenInput = {
+    id?: string
+    nom: string
+    description?: string | null
+    slug: string
+    type?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    parent?: CollectionCreateNestedOneWithoutChildrenInput
+    products?: ProductCollectionCreateNestedManyWithoutCollectionInput
+  }
+
+  export type CollectionUncheckedCreateWithoutChildrenInput = {
+    id?: string
+    nom: string
+    description?: string | null
+    slug: string
+    type?: string | null
+    parentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    products?: ProductCollectionUncheckedCreateNestedManyWithoutCollectionInput
+  }
+
+  export type CollectionCreateOrConnectWithoutChildrenInput = {
+    where: CollectionWhereUniqueInput
+    create: XOR<CollectionCreateWithoutChildrenInput, CollectionUncheckedCreateWithoutChildrenInput>
+  }
+
+  export type CollectionCreateWithoutParentInput = {
+    id?: string
+    nom: string
+    description?: string | null
+    slug: string
+    type?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    children?: CollectionCreateNestedManyWithoutParentInput
+    products?: ProductCollectionCreateNestedManyWithoutCollectionInput
+  }
+
+  export type CollectionUncheckedCreateWithoutParentInput = {
+    id?: string
+    nom: string
+    description?: string | null
+    slug: string
+    type?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    children?: CollectionUncheckedCreateNestedManyWithoutParentInput
+    products?: ProductCollectionUncheckedCreateNestedManyWithoutCollectionInput
+  }
+
+  export type CollectionCreateOrConnectWithoutParentInput = {
+    where: CollectionWhereUniqueInput
+    create: XOR<CollectionCreateWithoutParentInput, CollectionUncheckedCreateWithoutParentInput>
+  }
+
+  export type CollectionCreateManyParentInputEnvelope = {
+    data: CollectionCreateManyParentInput | CollectionCreateManyParentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ProductCollectionCreateWithoutCollectionInput = {
     id?: string
     product: ProductCreateNestedOneWithoutCollectionsInput
@@ -24932,6 +25247,71 @@ export namespace Prisma {
   export type ProductCollectionCreateManyCollectionInputEnvelope = {
     data: ProductCollectionCreateManyCollectionInput | ProductCollectionCreateManyCollectionInput[]
     skipDuplicates?: boolean
+  }
+
+  export type CollectionUpsertWithoutChildrenInput = {
+    update: XOR<CollectionUpdateWithoutChildrenInput, CollectionUncheckedUpdateWithoutChildrenInput>
+    create: XOR<CollectionCreateWithoutChildrenInput, CollectionUncheckedCreateWithoutChildrenInput>
+    where?: CollectionWhereInput
+  }
+
+  export type CollectionUpdateToOneWithWhereWithoutChildrenInput = {
+    where?: CollectionWhereInput
+    data: XOR<CollectionUpdateWithoutChildrenInput, CollectionUncheckedUpdateWithoutChildrenInput>
+  }
+
+  export type CollectionUpdateWithoutChildrenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nom?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parent?: CollectionUpdateOneWithoutChildrenNestedInput
+    products?: ProductCollectionUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type CollectionUncheckedUpdateWithoutChildrenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nom?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    products?: ProductCollectionUncheckedUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type CollectionUpsertWithWhereUniqueWithoutParentInput = {
+    where: CollectionWhereUniqueInput
+    update: XOR<CollectionUpdateWithoutParentInput, CollectionUncheckedUpdateWithoutParentInput>
+    create: XOR<CollectionCreateWithoutParentInput, CollectionUncheckedCreateWithoutParentInput>
+  }
+
+  export type CollectionUpdateWithWhereUniqueWithoutParentInput = {
+    where: CollectionWhereUniqueInput
+    data: XOR<CollectionUpdateWithoutParentInput, CollectionUncheckedUpdateWithoutParentInput>
+  }
+
+  export type CollectionUpdateManyWithWhereWithoutParentInput = {
+    where: CollectionScalarWhereInput
+    data: XOR<CollectionUpdateManyMutationInput, CollectionUncheckedUpdateManyWithoutParentInput>
+  }
+
+  export type CollectionScalarWhereInput = {
+    AND?: CollectionScalarWhereInput | CollectionScalarWhereInput[]
+    OR?: CollectionScalarWhereInput[]
+    NOT?: CollectionScalarWhereInput | CollectionScalarWhereInput[]
+    id?: StringFilter<"Collection"> | string
+    nom?: StringFilter<"Collection"> | string
+    description?: StringNullableFilter<"Collection"> | string | null
+    slug?: StringFilter<"Collection"> | string
+    type?: StringNullableFilter<"Collection"> | string | null
+    parentId?: StringNullableFilter<"Collection"> | string | null
+    createdAt?: DateTimeFilter<"Collection"> | Date | string
+    updatedAt?: DateTimeFilter<"Collection"> | Date | string
   }
 
   export type ProductCollectionUpsertWithWhereUniqueWithoutCollectionInput = {
@@ -25072,6 +25452,7 @@ export namespace Prisma {
     prix: number
     prixReduit?: number | null
     images?: ProductCreateimagesInput | string[]
+    imageReference?: string | null
     quantity?: number | null
     actif?: boolean
     createdAt?: Date | string
@@ -25087,6 +25468,7 @@ export namespace Prisma {
     prix: number
     prixReduit?: number | null
     images?: ProductCreateimagesInput | string[]
+    imageReference?: string | null
     quantity?: number | null
     actif?: boolean
     createdAt?: Date | string
@@ -25118,6 +25500,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25133,6 +25516,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25148,6 +25532,7 @@ export namespace Prisma {
     prix: number
     prixReduit?: number | null
     images?: ProductCreateimagesInput | string[]
+    imageReference?: string | null
     quantity?: number | null
     actif?: boolean
     createdAt?: Date | string
@@ -25163,6 +25548,7 @@ export namespace Prisma {
     prix: number
     prixReduit?: number | null
     images?: ProductCreateimagesInput | string[]
+    imageReference?: string | null
     quantity?: number | null
     actif?: boolean
     createdAt?: Date | string
@@ -25180,8 +25566,11 @@ export namespace Prisma {
     nom: string
     description?: string | null
     slug: string
+    type?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    parent?: CollectionCreateNestedOneWithoutChildrenInput
+    children?: CollectionCreateNestedManyWithoutParentInput
   }
 
   export type CollectionUncheckedCreateWithoutProductsInput = {
@@ -25189,8 +25578,11 @@ export namespace Prisma {
     nom: string
     description?: string | null
     slug: string
+    type?: string | null
+    parentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    children?: CollectionUncheckedCreateNestedManyWithoutParentInput
   }
 
   export type CollectionCreateOrConnectWithoutProductsInput = {
@@ -25217,6 +25609,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25232,6 +25625,7 @@ export namespace Prisma {
     prix?: FloatFieldUpdateOperationsInput | number
     prixReduit?: NullableFloatFieldUpdateOperationsInput | number | null
     images?: ProductUpdateimagesInput | string[]
+    imageReference?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: NullableFloatFieldUpdateOperationsInput | number | null
     actif?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25255,8 +25649,11 @@ export namespace Prisma {
     nom?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parent?: CollectionUpdateOneWithoutChildrenNestedInput
+    children?: CollectionUpdateManyWithoutParentNestedInput
   }
 
   export type CollectionUncheckedUpdateWithoutProductsInput = {
@@ -25264,8 +25661,11 @@ export namespace Prisma {
     nom?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: CollectionUncheckedUpdateManyWithoutParentNestedInput
   }
 
   export type DiscountCreateWithoutOrdersInput = {
@@ -25855,9 +26255,53 @@ export namespace Prisma {
     inviterId?: StringFieldUpdateOperationsInput | string
   }
 
+  export type CollectionCreateManyParentInput = {
+    id?: string
+    nom: string
+    description?: string | null
+    slug: string
+    type?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type ProductCollectionCreateManyCollectionInput = {
     id?: string
     productId: string
+  }
+
+  export type CollectionUpdateWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nom?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: CollectionUpdateManyWithoutParentNestedInput
+    products?: ProductCollectionUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type CollectionUncheckedUpdateWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nom?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: CollectionUncheckedUpdateManyWithoutParentNestedInput
+    products?: ProductCollectionUncheckedUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type CollectionUncheckedUpdateManyWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nom?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ProductCollectionUpdateWithoutCollectionInput = {

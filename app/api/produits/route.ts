@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { createSlug } from "@/lib/utils";
 import { Collection } from "@/types/product";
@@ -31,10 +32,16 @@ const productSchema = z.object({
   actif: z.boolean(),
   collections: z.array(z.string()),
   images: z.array(z.string()),
+  // Photo de réception (dashboard uniquement). null = retirer la photo.
+  imageReference: z.string().nullable().optional(),
   variants: z.array(variantSchema).default([]),
 });
 
 export async function POST(req: NextRequest) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const validatedData = productSchema.parse(body);
@@ -57,6 +64,7 @@ export async function POST(req: NextRequest) {
         prixReduit: validatedData.prixReduit,
         actif: validatedData.actif,
         images: validatedData.images,
+        imageReference: validatedData.imageReference || null,
         collections: {
           create: collections.map((collection: Collection) => ({
             collection: {

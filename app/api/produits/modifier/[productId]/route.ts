@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { createSlug } from "@/lib/utils";
 import { Collection } from "@/types/product";
@@ -31,6 +32,8 @@ const productSchema = z.object({
   actif: z.boolean(),
   collections: z.array(z.string()),
   images: z.array(z.string()),
+  // Photo de réception (dashboard uniquement). null = retirer la photo.
+  imageReference: z.string().nullable().optional(),
   variants: z.array(variantSchema).default([]),
 });
 
@@ -42,6 +45,10 @@ export async function POST(
     params: Promise<{ productId: string }>;
   }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { productId } = await params;
     const body = await req.json();
@@ -79,6 +86,11 @@ export async function POST(
         prixReduit: validatedData.prixReduit || 0,
         actif: validatedData.actif,
         images: validatedData.images,
+        // Absent de la requête : on garde la photo actuelle.
+        imageReference:
+          validatedData.imageReference === undefined
+            ? undefined
+            : validatedData.imageReference || null,
         collections: {
           create: collections.map((collection: Collection) => ({
             collection: {
@@ -133,6 +145,10 @@ export async function DELETE(
     params: Promise<{ productId: string }>;
   }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { productId } = await params;
     // Supprimer les variantes associées

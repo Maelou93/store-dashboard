@@ -1,4 +1,5 @@
 "use client";
+import { CollectionTypeFields, type CollectionKind } from "@/components/dashboard/collection-type-fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -33,6 +34,10 @@ export const EditCollectionForm = ({
 }) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [kind, setKind] = useState<{ kind: CollectionKind; parentId: string | null }>({
+    kind: (collection.type as CollectionKind | null | undefined) ?? "autre",
+    parentId: collection.parentId ?? null,
+  });
 
   const form = useForm({
     resolver: zodResolver(collectionSchema),
@@ -63,7 +68,11 @@ export const EditCollectionForm = ({
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(values),
+          body: JSON.stringify({
+            ...values,
+            type: kind.kind === "autre" ? null : kind.kind,
+            parentId: kind.kind === "categorie" ? kind.parentId : null,
+          }),
         }
       );
 
@@ -117,6 +126,13 @@ export const EditCollectionForm = ({
                     <FormMessage />
                   </FormItem>
                 )}
+              />
+              {/* Type de collection et famille */}
+              <CollectionTypeFields
+                kind={kind.kind}
+                parentId={kind.parentId}
+                onChange={setKind}
+                excludeId={collection.id}
               />
             </div>
 

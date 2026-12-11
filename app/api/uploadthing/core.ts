@@ -1,9 +1,14 @@
+import { auth } from "@/lib/auth";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 
 const f = createUploadthing();
 
-const auth = (req: Request) => ({ id: "fakeId" }); // Fake auth function
+// Seuls les utilisateurs connectés au dashboard peuvent envoyer des images.
+const getUploader = async (req: Request) => {
+  const session = await auth.api.getSession({ headers: req.headers });
+  return session?.user ?? null;
+};
 
 // FileRouter for your app, can contain multiple FileRoutes
 export const ourFileRouter = {
@@ -17,7 +22,7 @@ export const ourFileRouter = {
     // Set permissions and file types for this FileRoute
     .middleware(async ({ req }) => {
       // This code runs on your server before upload
-      const user = await auth(req);
+      const user = await getUploader(req);
 
       // If you throw, the user will not be able to upload
       if (!user) throw new UploadThingError("Unauthorized");
@@ -40,8 +45,10 @@ export const ourFileRouter = {
   })
     .middleware(async ({ req }) => {
       // This code runs on your server before upload
-      // For site configuration, we use admin access
-      return { uploadedBy: "admin" };
+      // Réservé aux utilisateurs connectés au dashboard
+      const user = await getUploader(req);
+      if (!user) throw new UploadThingError("Unauthorized");
+      return { uploadedBy: user.id };
     })
     .onUploadComplete(async ({ metadata, file }) => {
       // This code RUNS ON YOUR SERVER after upload

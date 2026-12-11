@@ -280,14 +280,14 @@ export function DiscountsTable({ data }: DiscountsTableProps) {
     <div className="space-y-4">
       {/* Header section */}
       <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
-        <div className="flex flex-col space-y-3 sm:flex-row sm:flex-1 sm:items-center sm:space-x-2 sm:space-y-0">
-          <div className="relative">
-            <IconSearch className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+        <div className="flex flex-col space-y-3 sm:flex-row sm:flex-1 sm:items-center sm:space-x-2 sm:space-y-0 max-md:grid max-md:grid-cols-2 max-md:gap-2 max-md:space-y-0">
+          <div className="relative max-md:col-span-2">
+            <IconSearch className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground max-md:left-3 max-md:top-3.5 max-md:size-5" />
             <Input
               placeholder="Rechercher des réductions..."
               value={searchTerm}
               onChange={handleSearchChange}
-              className="pl-8 w-full sm:max-w-sm"
+              className="pl-8 w-full sm:max-w-sm max-md:pl-9 max-md:!h-12 max-md:rounded-xl max-md:border-0 max-md:bg-white max-md:text-base max-md:shadow-sm"
             />
             {searchTerm && (
               <Button
@@ -307,7 +307,7 @@ export function DiscountsTable({ data }: DiscountsTableProps) {
               value={statusFilter || "all"}
               onValueChange={handleStatusFilterChange}
             >
-              <SelectTrigger className="w-full sm:w-[150px]">
+              <SelectTrigger className="w-full sm:w-[150px] max-md:!h-12 max-md:rounded-xl max-md:border-0 max-md:bg-white max-md:text-base max-md:shadow-sm">
                 <SelectValue placeholder="Statut" />
               </SelectTrigger>
               <SelectContent>
@@ -324,7 +324,7 @@ export function DiscountsTable({ data }: DiscountsTableProps) {
               value={typeFilter || "all"}
               onValueChange={handleTypeFilterChange}
             >
-              <SelectTrigger className="w-full sm:w-[150px]">
+              <SelectTrigger className="w-full sm:w-[150px] max-md:!h-12 max-md:rounded-xl max-md:border-0 max-md:bg-white max-md:text-base max-md:shadow-sm">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
@@ -337,14 +337,94 @@ export function DiscountsTable({ data }: DiscountsTableProps) {
         </div>
       </div>
 
-      <div className="text-sm text-muted-foreground">
+      <div className="text-sm text-muted-foreground max-md:hidden">
         {selectedDiscounts.size} sur {filteredDiscounts.length} réduction(s)
         sélectionné(s)
       </div>
 
-      {/* Table */}
-      <div className="rounded-md border bg-white dark:bg-card shadow-sm">
-        <Table>
+      {/* Mobile : liste de cartes, comme dans l'app Stock. Toucher une carte ouvre la réduction. */}
+      <div className="space-y-2 md:hidden">
+        <p className="text-sm text-neutral-500">
+          {filteredDiscounts.length} réduction{filteredDiscounts.length > 1 ? "s" : ""}
+        </p>
+        {paginatedDiscounts.length === 0 && (
+          <p className="py-10 text-center text-neutral-500">
+            {searchTerm || statusFilter || typeFilter
+              ? "Aucune réduction ne correspond aux filtres"
+              : "Aucune réduction trouvée"}
+          </p>
+        )}
+        {paginatedDiscounts.map((discount) => {
+          const expired = isExpired(discount.expiresAt);
+          const notStarted = isNotStarted(discount.startsAt);
+          const live = discount.isActive && !expired && !notStarted;
+          const statusLabel = expired
+            ? "Expiré"
+            : notStarted
+            ? "Pas encore actif"
+            : discount.isActive
+            ? "Actif"
+            : "Inactif";
+          return (
+            <div key={discount.id} className="rounded-2xl bg-white p-3 shadow-sm">
+              <button
+                type="button"
+                onClick={() => handleEdit(discount)}
+                className="flex w-full items-start justify-between gap-3 text-left active:scale-[0.99]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-base font-semibold">{discount.code}</p>
+                  <p className="truncate text-sm text-neutral-500">
+                    {discount.expiresAt
+                      ? `Jusqu'au ${format(new Date(discount.expiresAt), "d MMM yyyy", { locale: fr })}`
+                      : "Sans expiration"}
+                    {" · "}
+                    {discount.usedCount}
+                    {discount.maxUses ? ` / ${discount.maxUses}` : ""} util.
+                  </p>
+                </div>
+                <span className="shrink-0 text-lg font-bold">
+                  {formatValue(discount.type, discount.value)}
+                </span>
+              </button>
+              <div className="mt-2 flex items-center gap-2">
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                    live ? "bg-green-100 text-green-700" : "bg-neutral-100 text-neutral-500"
+                  }`}
+                >
+                  {statusLabel}
+                </span>
+                {formatMinAmount(discount.minAmount) && (
+                  <span className="truncate text-sm text-neutral-500">
+                    {formatMinAmount(discount.minAmount)}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => copyDiscountCode(discount.code)}
+                  aria-label="Copier le code"
+                  className="ml-auto grid size-9 shrink-0 place-items-center rounded-full text-neutral-400 active:bg-neutral-100"
+                >
+                  <IconCopy className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(discount)}
+                  aria-label="Supprimer la réduction"
+                  className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-400 active:bg-red-50 active:text-red-600"
+                >
+                  <IconTrash className="size-5" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Table (ordinateur) */}
+      <div className="rounded-md border bg-white dark:bg-card shadow-sm max-md:border-0 max-md:bg-transparent max-md:shadow-none">
+        <Table className="max-md:hidden">
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">
@@ -533,10 +613,10 @@ export function DiscountsTable({ data }: DiscountsTableProps) {
 
         {/* Pagination */}
         {filteredDiscounts.length > pageSize && (
-          <div className="flex items-center justify-between px-4 py-3 border-t">
+          <div className="flex items-center justify-between px-4 py-3 border-t max-md:border-0 max-md:px-0">
             <div className="text-sm text-gray-700 dark:text-gray-300">
-              Page {currentPage + 1} sur {totalPages} (
-              {filteredDiscounts.length} réduction(s))
+              Page {currentPage + 1} sur {totalPages}
+              <span className="max-md:hidden"> ({filteredDiscounts.length} réduction(s))</span>
             </div>
             <div className="flex items-center gap-2">
               <Button

@@ -39,6 +39,8 @@ import {
   IconTrash,
   IconUser,
 } from "@tabler/icons-react";
+import { useIsMobileSync } from "@/components/mobile/route-sheet";
+import { OrderContact } from "./order-contact";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -100,6 +102,7 @@ export function OrderEditSheet({
   order,
   onOrderUpdate,
 }: OrderEditSheetProps) {
+  const isMobile = useIsMobileSync();
   const [isLoading, setIsLoading] = useState(false);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -282,7 +285,15 @@ export function OrderEditSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:w-[700px] sm:max-w-[700px] overflow-y-auto p-0">
+      {/* Mobile : bottom sheet arrondi (comme l'app Stock). Ordinateur : panneau à droite. */}
+      <SheetContent
+        side={isMobile ? "bottom" : "right"}
+        className={
+          isMobile
+            ? "h-[94dvh] overflow-y-auto rounded-t-3xl border-0 p-0 pb-[env(safe-area-inset-bottom)]"
+            : "w-full sm:w-[700px] sm:max-w-[700px] overflow-y-auto p-0"
+        }
+      >
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col h-full"
@@ -331,6 +342,13 @@ export function OrderEditSheet({
               </div>
 
               <div className="bg-white dark:bg-card border dark:border-gray-700 rounded-lg p-5 space-y-4">
+                {/* Contact rapide : téléphone (WhatsApp) puis adresse (Waze) */}
+                <OrderContact
+                  phone={order.customerPhone}
+                  street={order.customerStreet}
+                  postalCode={order.customerPostalCode}
+                  city={order.customerCity}
+                />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label

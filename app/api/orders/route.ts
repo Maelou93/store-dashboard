@@ -14,6 +14,7 @@ interface OrderItemData {
 
 interface CreateOrderData {
   orderNumber: string;
+  deliveryMethod?: string;
   customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
@@ -103,6 +104,7 @@ export async function POST(request: NextRequest) {
           customerPostalCode: data.customerPostalCode,
           customerCity: data.customerCity,
           customerCountry: data.customerCountry,
+          deliveryMethod: data.deliveryMethod,
           subtotalAmount: data.subtotalAmount || data.totalAmount,
           discountType: data.discountType,
           discountValue: data.discountValue,

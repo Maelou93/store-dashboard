@@ -35,65 +35,65 @@ export function OrdersStats({ orders }: OrdersStatsProps) {
   }, [orders]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-      <Card>
-        <CardContent className="p-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 max-md:mb-4 max-md:gap-2">
+      <Card className="max-md:py-0">
+        <CardContent className="p-4 max-md:p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Total commandes
               </p>
-              <p className="text-2xl font-bold">{stats.total}</p>
+              <p className="text-2xl font-bold max-md:text-xl">{stats.total}</p>
             </div>
-            <IconPackage className="h-8 w-8 text-blue-600" />
+            <IconPackage className="h-8 w-8 max-md:size-6 text-neutral-900" />
           </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent className="p-4">
+      <Card className="max-md:py-0">
+        <CardContent className="p-4 max-md:p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 En attente
               </p>
-              <p className="text-2xl font-bold text-orange-600">
+              <p className="text-2xl font-bold max-md:text-xl text-yellow-600">
                 {stats.pending}
               </p>
             </div>
-            <IconClock className="h-8 w-8 text-orange-600" />
+            <IconClock className="h-8 w-8 max-md:size-6 text-yellow-500" />
           </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent className="p-4">
+      <Card className="max-md:py-0">
+        <CardContent className="p-4 max-md:p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Confirmées
               </p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-2xl font-bold max-md:text-xl text-neutral-900">
                 {stats.confirmed}
               </p>
             </div>
-            <IconCheck className="h-8 w-8 text-green-600" />
+            <IconCheck className="h-8 w-8 max-md:size-6 text-neutral-900" />
           </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent className="p-4">
+      <Card className="max-md:py-0">
+        <CardContent className="p-4 max-md:p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Revenus
               </p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-2xl font-bold max-md:text-xl text-neutral-900">
                 {stats.totalRevenue.toFixed(2)}€
               </p>
             </div>
-            <IconTruck className="h-8 w-8 text-green-600" />
+            <IconTruck className="h-8 w-8 max-md:size-6 text-neutral-900" />
           </div>
         </CardContent>
       </Card>

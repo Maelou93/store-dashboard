@@ -25,7 +25,7 @@ export default function PageWithSuspense() {
   return (
     <>
       <SiteHeader
-        title="Réduction"
+        title="Réductions"
         buttonText="Créer une réduction"
         buttonUrl="/reductions/ajouter"
       />

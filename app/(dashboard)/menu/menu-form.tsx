@@ -1,13 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -253,240 +247,126 @@ export default function MenuForm() {
     );
   }
 
+  // Une section du menu (HOMME ou FEMME) : groupe de lignes dans un cadre blanc, style app.
+  const renderSection = (
+    category: "homme" | "femme",
+    items: MenuItem[]
+  ) => (
+    <section className="space-y-2">
+      <div className="px-1">
+        <h2 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+          Menu {category === "homme" ? "Homme" : "Femme"}
+        </h2>
+        <p className="text-xs text-neutral-400">
+          Liens au format /{category}/&#123;collection&#125;
+        </p>
+      </div>
+      <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl bg-white shadow-sm">
+        {items.length === 0 && (
+          <p className="px-4 py-5 text-center text-sm text-neutral-500">
+            Aucun sous-menu pour l&apos;instant.
+          </p>
+        )}
+        {items.map((item, index) => (
+          <div key={item.id} className="flex items-center gap-2 px-3 py-2">
+            <span className="w-6 shrink-0 text-center text-sm font-medium text-neutral-400 tabular-nums">
+              {index + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <Select
+                value={item.collectionSlug || "none"}
+                onValueChange={(value) =>
+                  updateMenuItem(category, index, value === "none" ? "" : value)
+                }
+              >
+                <SelectTrigger className="h-auto w-full border-0 px-2 py-1.5 text-base font-medium shadow-none focus-visible:ring-0 [&>span]:truncate">
+                  <SelectValue placeholder="Choisir une collection" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Choisir une collection</SelectItem>
+                  {collections.map((collection) => (
+                    <SelectItem key={collection.id} value={collection.slug}>
+                      {collection.nom}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {item.collectionSlug && (
+                <p className="truncate px-2 text-xs text-neutral-400">
+                  /{category}/{item.collectionSlug}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-label={`Supprimer le sous-menu ${index + 1}`}
+              onClick={() => {
+                setItemToDelete({ category, index });
+                setIsDeleteModalOpen(true);
+              }}
+              className="grid size-10 shrink-0 place-items-center rounded-full text-neutral-400 hover:text-red-600 active:bg-red-50 active:text-red-600"
+            >
+              <Trash2 className="size-5" />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => addMenuItem(category)}
+          className="flex w-full items-center gap-2 px-4 py-3.5 text-left text-sm font-semibold text-neutral-900 active:bg-neutral-50"
+        >
+          <Plus className="size-5" />
+          Ajouter un sous-menu
+        </button>
+      </div>
+    </section>
+  );
+
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Configuration du Menu</CardTitle>
-          <CardDescription>
-            Configuration des liens du menu de navigation. Ajoutez des
-            sous-menus et sélectionnez les collections à afficher pour chaque
-            catégorie.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...menuForm}>
-            <form
-              onSubmit={menuForm.handleSubmit(saveMenuSection)}
-              className="space-y-6"
+      <Form {...menuForm}>
+        <form
+          onSubmit={menuForm.handleSubmit(saveMenuSection)}
+          className="mx-auto max-w-2xl space-y-6 pb-20 md:pb-0"
+        >
+          <p className="px-1 text-sm text-neutral-500">
+            Choisissez les collections affichées dans chaque menu du site.
+          </p>
+
+          <FormField
+            control={menuForm.control}
+            name="menu_homme"
+            render={({ field }) => (
+              <FormItem>
+                {renderSection("homme", field.value || [])}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={menuForm.control}
+            name="menu_femme"
+            render={({ field }) => (
+              <FormItem>
+                {renderSection("femme", field.value || [])}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Mobile : bouton fixé au-dessus de la barre du bas. Ordinateur : sous le formulaire. */}
+          <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(68px+env(safe-area-inset-bottom))] max-md:z-20 max-md:bg-neutral-100/95 max-md:px-4 max-md:py-2 max-md:backdrop-blur">
+            <Button
+              type="submit"
+              className="h-12 w-full cursor-pointer rounded-xl text-base"
+              disabled={isSaving}
             >
-              {/* Menu Homme */}
-              <FormField
-                control={menuForm.control}
-                name="menu_homme"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="border rounded-lg p-4 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300">
-                            Menu HOMME
-                          </h4>
-                          <p className="text-xs text-muted-foreground">
-                            Les liens seront générés sous la forme :
-                            /homme/&#123;slug-collection&#125;
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => addMenuItem("homme")}
-                          className="flex items-center gap-2"
-                        >
-                          <Plus className="h-4 w-4" />
-                          Ajouter un sous-menu
-                        </Button>
-                      </div>
-
-                      <div className="space-y-3">
-                        {(field.value || []).length === 0 ? (
-                          <p className="text-sm text-muted-foreground text-center py-4 border border-dashed rounded-lg">
-                            Aucun sous-menu configuré. Cliquez sur
-                            &quot;Ajouter un sous-menu&quot; pour commencer.
-                          </p>
-                        ) : (
-                          (field.value || []).map((item, index) => (
-                            <Card key={item.id} className="p-3">
-                              <div className="flex items-center gap-3">
-                                <span className="text-sm font-medium text-muted-foreground w-8">
-                                  #{index + 1}
-                                </span>
-                                <div className="flex-1">
-                                  <Select
-                                    value={item.collectionSlug || "none"}
-                                    onValueChange={(value) =>
-                                      updateMenuItem(
-                                        "homme",
-                                        index,
-                                        value === "none" ? "" : value
-                                      )
-                                    }
-                                  >
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Sélectionner une collection" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="none">
-                                        Sélectionner une collection
-                                      </SelectItem>
-                                      {collections.map((collection) => (
-                                        <SelectItem
-                                          key={collection.id}
-                                          value={collection.slug}
-                                        >
-                                          {collection.nom}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                {item.collectionSlug && (
-                                  <p className="text-xs text-muted-foreground min-w-[150px]">
-                                    /homme/{item.collectionSlug}
-                                  </p>
-                                )}
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    setItemToDelete({
-                                      category: "homme",
-                                      index,
-                                    });
-                                    setIsDeleteModalOpen(true);
-                                  }}
-                                  className="text-red-500 hover:text-red-700"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </Card>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Menu Femme */}
-              <FormField
-                control={menuForm.control}
-                name="menu_femme"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="border rounded-lg p-4 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300">
-                            Menu FEMME
-                          </h4>
-                          <p className="text-xs text-muted-foreground">
-                            Les liens seront générés sous la forme :
-                            /femme/&#123;slug-collection&#125;
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => addMenuItem("femme")}
-                          className="flex items-center gap-2"
-                        >
-                          <Plus className="h-4 w-4" />
-                          Ajouter un sous-menu
-                        </Button>
-                      </div>
-
-                      <div className="space-y-3">
-                        {(field.value || []).length === 0 ? (
-                          <p className="text-sm text-muted-foreground text-center py-4 border border-dashed rounded-lg">
-                            Aucun sous-menu configuré. Cliquez sur
-                            &quot;Ajouter un sous-menu&quot; pour commencer.
-                          </p>
-                        ) : (
-                          (field.value || []).map((item, index) => (
-                            <Card key={item.id} className="p-3">
-                              <div className="flex items-center gap-3">
-                                <span className="text-sm font-medium text-muted-foreground w-8">
-                                  #{index + 1}
-                                </span>
-                                <div className="flex-1">
-                                  <Select
-                                    value={item.collectionSlug || "none"}
-                                    onValueChange={(value) =>
-                                      updateMenuItem(
-                                        "femme",
-                                        index,
-                                        value === "none" ? "" : value
-                                      )
-                                    }
-                                  >
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Sélectionner une collection" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="none">
-                                        Sélectionner une collection
-                                      </SelectItem>
-                                      {collections.map((collection) => (
-                                        <SelectItem
-                                          key={collection.id}
-                                          value={collection.slug}
-                                        >
-                                          {collection.nom}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                {item.collectionSlug && (
-                                  <p className="text-xs text-muted-foreground min-w-[150px]">
-                                    /femme/{item.collectionSlug}
-                                  </p>
-                                )}
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    setItemToDelete({
-                                      category: "femme",
-                                      index,
-                                    });
-                                    setIsDeleteModalOpen(true);
-                                  }}
-                                  className="text-red-500 hover:text-red-700"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </Card>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Button
-                type="submit"
-                className="w-full cursor-pointer"
-                disabled={isSaving}
-              >
-                {isSaving
-                  ? "Sauvegarde en cours..."
-                  : "Sauvegarder la configuration du menu"}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+              {isSaving ? "Enregistrement…" : "Enregistrer le menu"}
+            </Button>
+          </div>
+        </form>
+      </Form>
 
       {/* Modal de confirmation de suppression */}
       <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>

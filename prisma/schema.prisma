@@ -125,6 +125,12 @@ model Collection {
   nom         String
   description String?
   slug        String              @unique
+  /// "categorie" (ce qu'est le produit) ou "mise_en_avant" (Nouveautés, Dernière chance…). Vide = autre (Femmes, Hommes…).
+  type        String?
+  /// Famille de la catégorie (ex. Robes → Vêtements). Vide pour une famille ou une mise en avant.
+  parentId    String?
+  parent      Collection?         @relation("CollectionParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Collection[]        @relation("CollectionParent")
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
   products  ProductCollection[]
@@ -140,6 +146,8 @@ model Product {
   prix        Float
   prixReduit  Float?
   images      String[]
+  /// Photo pour reconnaître le produit à la réception (dashboard uniquement, jamais affichée sur le site)
+  imageReference String?
   quantity    Float?
   actif       Boolean             @default(true)
   createdAt   DateTime            @default(now())

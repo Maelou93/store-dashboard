@@ -1,5 +1,6 @@
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { SiteHeader } from "@app/(dashboard)/site-header";
+import { DeleteProductButton } from "./delete-product-button";
 import { EditProductForm } from "./edit-product-form";
 
 export default async function Page(props: {
@@ -40,6 +41,7 @@ export default async function Page(props: {
           <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
             <div className="px-4 lg:px-6">
               <EditProductForm product={product} />
+              <DeleteProductButton productId={product.id} productName={product.nom} />
             </div>
           </div>
         </div>

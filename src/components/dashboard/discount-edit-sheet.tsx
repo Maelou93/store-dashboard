@@ -37,6 +37,7 @@ import {
 } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { useIsMobileSync } from "@/components/mobile/route-sheet";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -69,6 +70,7 @@ export function DiscountEditSheet({
   discount,
   onDiscountUpdate,
 }: DiscountEditSheetProps) {
+  const isMobile = useIsMobileSync();
   const [isLoading, setIsLoading] = useState(false);
 
   const {
@@ -207,7 +209,15 @@ export function DiscountEditSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:w-[600px] sm:max-w-[600px] overflow-y-auto p-0">
+      {/* Mobile : bottom sheet arrondi (comme l'app Stock). Ordinateur : panneau à droite. */}
+      <SheetContent
+        side={isMobile ? "bottom" : "right"}
+        className={
+          isMobile
+            ? "h-[94dvh] overflow-y-auto rounded-t-3xl border-0 p-0 pb-[env(safe-area-inset-bottom)]"
+            : "w-full sm:w-[600px] sm:max-w-[600px] overflow-y-auto p-0"
+        }
+      >
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col h-full"

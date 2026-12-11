@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth-server";
 import { nodePrisma as prisma } from "@/lib/prisma/node-client";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
@@ -6,6 +7,8 @@ const collectionSchema = z.object({
   nom: z.string(),
   description: z.string().optional(),
   image: z.string().optional(),
+  type: z.enum(["categorie", "mise_en_avant"]).nullable().optional(),
+  parentId: z.string().nullable().optional(),
 });
 
 export async function PATCH(
@@ -16,6 +19,10 @@ export async function PATCH(
     params: Promise<{ collectionId: string }>;
   }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { collectionId } = await params;
     const body = await req.json();
@@ -27,6 +34,14 @@ export async function PATCH(
       data: {
         nom: validatedData.nom,
         description: validatedData.description,
+        // Absents de la requête : on garde le type et la famille actuels.
+        ...(validatedData.type !== undefined && {
+          type: validatedData.type,
+          parentId:
+            validatedData.type === "categorie" && validatedData.parentId !== collectionId
+              ? validatedData.parentId || null
+              : null,
+        }),
       },
     });
     return NextResponse.json(updatedCollection, { status: 201 });
@@ -47,6 +62,10 @@ export async function DELETE(
     params: Promise<{ collectionId: string }>;
   }
 ) {
+  // Réservé aux utilisateurs connectés au dashboard.
+  const denied = await requireSession();
+  if (denied) return denied;
+
   try {
     const { collectionId } = await params;
 
